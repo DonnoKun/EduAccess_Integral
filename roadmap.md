@@ -48,3 +48,4 @@
 - [x] Persist student search coverage reports and automatic-generation notice without a 90% gate; saved report and PDF verified through student session.
 - [x] Translate editor content and review observations both ways; refresh and save teacher review in one action; ES/EN verified with teacher session.
 - [x] Distinguish owner draft preview from published student material across reloads; desktop/mobile and PDF checked, reopening makes no additional inference.
+- [x] Correct shared lesson math/text rendering for existing and future lessons; elementary/scientific/advanced formulas and tables verified with 14 expressions in the shared reader, saved student lesson reopened, mobile 48px has no page overflow; narration preserves operators. Teacher-specific saved lesson not opened (current session is student).

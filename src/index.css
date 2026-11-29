@@ -288,7 +288,7 @@
   html[data-user-profile] td,
   html[data-user-profile] th,
   html[data-user-profile] label,
-  html[data-user-profile] span:not([class*="icon"]):not(.sr-only),
+  html[data-user-profile] span:not([class*="icon"]):not(.sr-only):not([class~="katex"]):not([class~="katex"] span),
   html[data-user-profile] .text-content,
   html[data-user-profile] .dashboard-content,
   html[data-user-profile] .search-results,
@@ -1582,6 +1582,17 @@ html[data-user-profile] [role="menu"] [class~="font-semibold"] { font-size: 0.9e
 }
 
 /* Lesson paragraphs: justified with hyphenation so wide fonts don't leave ragged edges. */
+.lesson-rich-text { min-width: 0; max-width: 100%; }
+/* Formula internals keep KaTeX's relative sizing; only the outer expression scales with the profile. */
+.lesson-rich-text .katex { color: inherit; font-size: 1.1em; text-align: initial; }
+.lesson-rich-text .katex-display { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: .5em 0; margin: .75em 0; }
+.lesson-rich-text .katex:not(.katex-display .katex) { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; padding: .15em 0; }
+.lesson-rich-text .katex * { hyphens: none; overflow-wrap: normal; word-break: normal; letter-spacing: 0; }
+.lesson-rich-text .katex-error { color: hsl(var(--foreground)); white-space: pre-wrap; overflow-wrap: anywhere; }
+.lesson-table { max-width: 100%; overflow-x: auto; }
+.lesson-table table { border-collapse: collapse; width: 100%; }
+.lesson-table th, .lesson-table td { border: 1px solid hsl(var(--border)); padding: .5em; text-align: start; }
+.lesson-table th { background: hsl(var(--muted)); font-weight: 600; }
 html .lesson-text, html[data-user-profile] .lesson-text { text-align: justify !important; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; word-break: normal; }
 
 /* Lesson generation loader */

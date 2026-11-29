@@ -89,7 +89,7 @@ export default function LessonReader({ content, original = content, lang, storag
       <h2 className="font-bold">{t('courses.sourcesTitle')}</h2><p className="text-muted-foreground">{t('courses.sourcesNote')}</p>
       <ul className="list-disc space-y-3 pl-6">{content.sources.map((source, i) => {
         const href = safeSourceUrl(source.url);
-        return <li key={i} className="break-words">{href ? <a href={href} target="_blank" rel="noopener noreferrer" className="underline text-primary">{source.name}</a> : source.name}{source.description && <p className="text-muted-foreground">{source.description}</p>}</li>;
+        return <li key={i} className="break-words">{href ? <a href={href} target="_blank" rel="noopener noreferrer" className="underline text-primary"><InlineText text={source.name} /></a> : <InlineText text={source.name} />}{source.description && <LessonText text={source.description} className="text-muted-foreground" />}</li>;
       })}</ul>
     </section>}
   </div>;
