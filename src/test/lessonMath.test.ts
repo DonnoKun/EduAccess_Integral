@@ -36,7 +36,42 @@ describe('mathematical lesson content', () => {
     expect(mathSegments(input).some(s => s.math)).toBe(false);
     expect(normalizeLessonMarkdown(input)).toBe(input);
   });
-  it('keeps operators and subscripts when cleaning prose for audio', () => {
-    expect(stripMarkdown(String.raw`**Multiplica** $x*y_i$ y $\\alpha$`)).toBe(String.raw`Multiplica x*y_i y \alpha`);
+  it('speaks operators and subscripts instead of symbols when cleaning prose for audio', () => {
+    expect(stripMarkdown(String.raw`**Multiplica** $x*y_i$ y $\\alpha$`)).toBe('Multiplica x por y sub i y alfa ');
+  });
+});
+import { repairPlainNotation, speakMath } from '@/lib/lessonMath';
+
+describe('plain-text notation in stored lessons (ES/EN, simple to advanced)', () => {
+  const formulas = (text: string) => mathSegments(normalizeLessonMarkdown(text)).filter(s => s.math).map(s => s.text);
+  it.each([
+    ['La formula es A = pi * r^2, donde r es el radio.', String.raw`A = \pi \times  r^{2}`],
+    ['F_d = 0.5 * rho * v^2 * C_d * A', String.raw`F_{d} = 0.5 \times  \rho \times  v^{2} \times  C_{d} \times  A`],
+    ['Y = beta0 + beta1 * X + epsilon', String.raw`Y = \beta_{0} + \beta_{1} \times  X + \epsilon`],
+    ['(a+b)^2 = a^2 + 2ab + b^2', String.raw`(a+b)^{2} = a^{2} + 2ab + b^{2}`],
+    ['Hodge numbers h^(1,1)', String.raw`h^{(1,1)}`],
+    ['denoted M_g,n here', String.raw`M_{g,n}`],
+    ['agua H_2O', String.raw`\mathrm{H_{2}O}`],
+    ['c = 3 x 10^8 m/s', String.raw`c = 3 \times 10^{8}`],
+    ['sqrt(16) = 4', String.raw`\sqrt{16} = 4`],
+    [String.raw`i \theta^{ij} on the brane`, String.raw`\theta^{ij}`],
+  ])('typesets %s', (input, expected) => {
+    expect(formulas(input)).toContain(expected);
+    for (const f of formulas(input)) expect(() => katex.renderToString(f, { throwOnError: true })).not.toThrow();
+  });
+  it('leaves ordinary words, identifiers, links and code alone', () => {
+    const input = 'El ritmo theta, omega-3, beta-caroteno, answer_keywords, review_unavailable, https://es.wikipedia.org/wiki/Teorema_de_Bayes y `a_b ^ 2`. Precio $20 y $30.';
+    expect(normalizeLessonMarkdown(input)).toBe(input);
+  });
+  it('turns literal newline escapes into paragraphs', () => {
+    expect(repairPlainNotation(String.raw`vertido.\n\nEl pico`)).toBe('vertido.\n\nEl pico');
+  });
+  it('recovers commands damaged by JSON escapes', () => {
+    expect(mathSegments('$\frac{1}{2} \times \beta$')[0]?.text).toBe(String.raw`\frac{1}{2} \times \beta`);
+  });
+  it('narrates formulas as words in the reading language', () => {
+    expect(speakMath(String.raw`x = \frac{-b \pm \sqrt{b^2-4ac}}{2a}`, 'es')).toBe('x igual a menos b más menos raíz cuadrada de b al cuadrado menos 4ac sobre 2a');
+    expect(speakMath(String.raw`A = \pi r^{2}`, 'en')).toBe('A equals pi r squared');
+    expect(stripMarkdown('La formula es A = pi * r^2. (a+b)^2 = a^2 + 2ab + b^2', 'es')).toBe('La formula es A igual a pi por r al cuadrado. (a más b) al cuadrado igual a a al cuadrado más 2ab más b al cuadrado ');
   });
 });

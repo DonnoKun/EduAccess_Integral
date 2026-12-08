@@ -31,7 +31,7 @@ export default function LessonReader({ content, original = content, lang, storag
   const [imageDescriptions, setImageDescriptions] = useState<Record<number, string>>({});
   const profile = useStore(s => s.visualProfile);
   const { showAudio, showImages } = lessonModality(profile?.preferences.preferredModality, profile?.technicalParameters.enableTTS);
-  const audio = (text: string, key: string) => !showAudio ? null : <AudioPlayer text={stripMarkdown(text)} lang={lang} storageKey={`${storageKey}:${key}:${lang}`} />;
+  const audio = (text: string, key: string) => !showAudio ? null : <AudioPlayer text={stripMarkdown(text, lang)} lang={lang} storageKey={`${storageKey}:${key}:${lang}`} />;
   return <div className="space-y-8 min-w-0">
     {audio(lessonNarration(content), 'all')}
     {content.introduction && <section className="space-y-4" aria-labelledby="lesson-introduction">
